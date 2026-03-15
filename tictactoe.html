@@ -16,6 +16,7 @@
       background: #1a1a2e;
       font-family: 'Segoe UI', sans-serif;
       color: #eee;
+      overflow-x: hidden;
     }
 
     h1 {
@@ -25,10 +26,19 @@
       color: #e94560;
     }
 
+    .legend {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+      color: #aaa;
+    }
+    .legend span { font-size: 1.5rem; vertical-align: middle; }
+
     #mode-select {
       display: flex;
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.2rem;
     }
 
     .mode-btn {
@@ -41,7 +51,6 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-
     .mode-btn.active {
       background: #0f3460;
       border-color: #a8dadc;
@@ -51,7 +60,7 @@
     #difficulty-select {
       display: flex;
       gap: 0.7rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.2rem;
     }
 
     .diff-btn {
@@ -64,7 +73,6 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-
     .diff-btn.active {
       background: #0f3460;
       border-color: #e94560;
@@ -72,10 +80,11 @@
     }
 
     #status {
-      font-size: 1.2rem;
-      margin-bottom: 1.5rem;
+      font-size: 1.15rem;
+      margin-bottom: 1.2rem;
       min-height: 1.8rem;
       color: #a8dadc;
+      text-align: center;
     }
 
     #board {
@@ -92,27 +101,61 @@
       align-items: center;
       justify-content: center;
       font-size: 3rem;
-      font-weight: bold;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
       user-select: none;
+      position: relative;
     }
-
     .cell:hover:not(.taken) {
       background: #0f3460;
       transform: scale(1.05);
     }
-
-    .cell.x { color: #e94560; }
-    .cell.o { color: #a8dadc; }
-
     .cell.win {
       background: #0f3460;
-      box-shadow: 0 0 18px rgba(233, 69, 96, 0.6);
+      box-shadow: 0 0 22px rgba(233, 69, 96, 0.7);
+    }
+
+    /* Character drop-in animation */
+    @keyframes dropIn {
+      0%   { transform: translateY(-40px) scale(0.5); opacity: 0; }
+      60%  { transform: translateY(6px) scale(1.15); opacity: 1; }
+      80%  { transform: translateY(-4px) scale(0.95); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .cell .char {
+      display: inline-block;
+      animation: dropIn 0.35s ease forwards;
+    }
+
+    /* Idle float for X player */
+    @keyframes floatX {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+    .cell.x .char { animation: dropIn 0.35s ease forwards, floatX 2s ease-in-out 0.35s infinite; }
+
+    /* Spin idle for O player */
+    @keyframes spinO {
+      0%   { transform: rotate(0deg); }
+      20%  { transform: rotate(15deg); }
+      40%  { transform: rotate(-15deg); }
+      60%  { transform: rotate(10deg); }
+      80%  { transform: rotate(-5deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .cell.o .char { animation: dropIn 0.35s ease forwards, spinO 3s ease-in-out 0.35s infinite; }
+
+    /* Win pulse */
+    @keyframes winPulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.25); }
+    }
+    .cell.win .char {
+      animation: winPulse 0.5s ease-in-out infinite !important;
     }
 
     #reset {
-      margin-top: 2rem;
+      margin-top: 1.5rem;
       padding: 0.7rem 2.2rem;
       font-size: 1rem;
       background: #e94560;
@@ -123,22 +166,98 @@
       letter-spacing: 1px;
       transition: background 0.2s;
     }
-
     #reset:hover { background: #c73652; }
 
     #score {
-      margin-top: 1.5rem;
+      margin-top: 1.2rem;
       display: flex;
       gap: 2rem;
       font-size: 1rem;
       color: #aaa;
     }
-
     #score span { color: #eee; font-weight: bold; }
+
+    /* ---- Celebration overlay ---- */
+    #celebration {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1rem;
+    }
+    #celebration.show { display: flex; }
+
+    #cel-winner {
+      font-size: 5rem;
+      animation: bounce 0.6s infinite alternate;
+    }
+    @keyframes bounce {
+      from { transform: translateY(0) scale(1); }
+      to   { transform: translateY(-20px) scale(1.1); }
+    }
+
+    #cel-title {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #ffe066;
+      text-shadow: 0 0 20px #e94560;
+    }
+    #cel-taunt {
+      font-size: 1.2rem;
+      color: #f9a8d4;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+    #cel-loser {
+      font-size: 3rem;
+      animation: shake 0.4s infinite;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-8px) rotate(-5deg); }
+      75%      { transform: translateX(8px) rotate(5deg); }
+    }
+
+    #cel-close {
+      margin-top: 0.5rem;
+      padding: 0.6rem 2rem;
+      font-size: 1rem;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #cel-close:hover { background: #c73652; }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
   </style>
 </head>
 <body>
   <h1>TIC TAC TOE</h1>
+
+  <div class="legend">
+    <div><span id="xChar">🦸</span> You &nbsp; vs &nbsp; <span id="oChar">🤖</span> <span id="oLabel">CPU</span></div>
+  </div>
 
   <div id="mode-select">
     <button class="mode-btn active" data-mode="cpu">vs Computer</button>
@@ -151,43 +270,80 @@
     <button class="diff-btn" data-diff="hard">Hard</button>
   </div>
 
-  <div id="status">Your turn (X)</div>
+  <div id="status">Your turn 🦸</div>
   <div id="board">
-    <div class="cell" data-i="0"></div>
-    <div class="cell" data-i="1"></div>
-    <div class="cell" data-i="2"></div>
-    <div class="cell" data-i="3"></div>
-    <div class="cell" data-i="4"></div>
-    <div class="cell" data-i="5"></div>
-    <div class="cell" data-i="6"></div>
-    <div class="cell" data-i="7"></div>
-    <div class="cell" data-i="8"></div>
+    <div class="cell" data-i="0"></div><div class="cell" data-i="1"></div><div class="cell" data-i="2"></div>
+    <div class="cell" data-i="3"></div><div class="cell" data-i="4"></div><div class="cell" data-i="5"></div>
+    <div class="cell" data-i="6"></div><div class="cell" data-i="7"></div><div class="cell" data-i="8"></div>
   </div>
   <button id="reset">New Game</button>
   <div id="score">
-    You (X): <span id="xWins">0</span>
+    🦸 Wins: <span id="xWins">0</span>
     &nbsp;|&nbsp;
     Draws: <span id="draws">0</span>
     &nbsp;|&nbsp;
-    <span id="oLabel">CPU</span> (O): <span id="oWins">0</span>
+    🤖 Wins: <span id="oWins">0</span>
+  </div>
+
+  <!-- Celebration overlay -->
+  <div id="celebration">
+    <div id="cel-winner"></div>
+    <div id="cel-title"></div>
+    <div id="cel-taunt"></div>
+    <div id="cel-loser"></div>
+    <button id="cel-close">Play Again</button>
   </div>
 
   <script>
     const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const X_CHAR = '🦸';
+    const O_CHAR = '🤖';
+
     let board, current, gameOver;
-    let mode = 'cpu';       // 'cpu' | '2p'
-    let difficulty = 'medium'; // 'easy' | 'medium' | 'hard'
+    let mode = 'cpu';
+    let difficulty = 'medium';
     let score = {X:0, O:0, D:0};
 
-    // --- Mode / difficulty buttons ---
+    const YOU_WIN_TAUNTS = [
+      ["🎉 YOU WON!", "The robot is filing a complaint with HR. It claims the game was \"emotionally distressing.\" 😭", "🤖💀"],
+      ["🏆 VICTORY!", "The computer is so embarrassed it's pretending to have a kernel panic. Nice try, robot. 🤡", "🤖😵"],
+      ["👑 CHAMPION!", "The AI wanted me to tell you it \"let you win on purpose.\" It did not. It just sucks. 💀", "🤖🗑️"],
+      ["🔥 DESTROYED IT!", "The robot just googled \"how to deal with losing.\" It's now in therapy. 🛋️", "🤖😢"],
+      ["😤 TOO EASY!", "Your robot opponent has requested to be recycled. Permanently. 🗑️", "🤖🤡"],
+    ];
+
+    const CPU_WIN_TAUNTS = [
+      ["🤖 ROBOT WINS!", "You lost to a bunch of if-statements. Let that sink in. 🫠", "🦸😭"],
+      ["💻 MACHINE WINS!", "A calculator just outsmarted you. Not even a fancy AI — basically a toaster. 🍞", "🦸🤦"],
+      ["🤖 BEEP BOOP WIN!", "The computer would like to say it felt bad for you. It does not feel things. It just won. 😐", "🦸💀"],
+      ["⚡ ZAPPED!", "Your ancestors evolved for millions of years so you could lose to a game made in an afternoon. 🙃", "🦸🗑️"],
+      ["🤖 OVERPOWERED!", "The robot is doing a victory lap around its CPU fan. It looks ridiculous. You still lost. 😅", "🦸😵"],
+    ];
+
+    const P1_WIN_TAUNTS = [
+      ["🦸 PLAYER 1 WINS!", "Player 2 is thinking about moving to a country with no tic tac toe. 😬", "🫥😂"],
+      ["🏆 P1 DOMINATES!", "Player 2's brain has left the chat. Permanently. 💨", "💀🤡"],
+    ];
+    const P2_WIN_TAUNTS = [
+      ["🤖 PLAYER 2 WINS!", "Player 1 trained for this moment their whole life and… nope. 😭", "🦸😂"],
+      ["🏆 P2 DOMINATES!", "Player 1 is now reconsidering all of their life choices. Rightfully so. 🤔", "💀🤡"],
+    ];
+
+    const DRAW_TAUNTS = [
+      ["🤝 IT'S A DRAW!", "Both of you are equally mediocre. Congratulations, I guess? 🥴", "🦸🤖"],
+      ["😐 STALEMATE!", "A draw means nobody won, but also both of you lost. Think about it. 🧠", "🤷🤷"],
+    ];
+
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    // --- Mode / difficulty ---
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         mode = btn.dataset.mode;
-        const diffRow = document.getElementById('difficulty-select');
-        diffRow.style.display = mode === 'cpu' ? 'flex' : 'none';
-        document.getElementById('oLabel').textContent = mode === 'cpu' ? 'CPU' : 'Player O';
+        document.getElementById('difficulty-select').style.display = mode === 'cpu' ? 'flex' : 'none';
+        document.getElementById('oLabel').textContent = mode === 'cpu' ? 'CPU' : 'Player 2';
         score = {X:0, O:0, D:0};
         updateScoreDisplay();
         init();
@@ -215,7 +371,8 @@
     function placeMove(i, player) {
       board[i] = player;
       const cell = document.querySelector(`[data-i="${i}"]`);
-      cell.textContent = player === 'X' ? '✕' : '○';
+      const emoji = player === 'X' ? X_CHAR : O_CHAR;
+      cell.innerHTML = `<span class="char">${emoji}</span>`;
       cell.classList.add('taken', player.toLowerCase());
     }
 
@@ -224,16 +381,62 @@
       if (result.winner) {
         result.line.forEach(idx => document.querySelector(`[data-i="${idx}"]`).classList.add('win'));
         score[result.winner]++;
-        const label = mode === 'cpu'
-          ? (result.winner === 'X' ? 'You win!' : 'Computer wins!')
-          : `Player ${result.winner} wins!`;
-        document.getElementById('status').textContent = label;
+        updateScoreDisplay();
+        setTimeout(() => showCelebration(result.winner, false), 600);
       } else {
         score.D++;
-        document.getElementById('status').textContent = "It's a draw!";
+        updateScoreDisplay();
+        setTimeout(() => showCelebration(null, true), 400);
       }
-      updateScoreDisplay();
     }
+
+    function showCelebration(winner, isDraw) {
+      let taunt;
+      if (isDraw) {
+        taunt = pickRandom(DRAW_TAUNTS);
+      } else if (mode === 'cpu') {
+        taunt = winner === 'X' ? pickRandom(YOU_WIN_TAUNTS) : pickRandom(CPU_WIN_TAUNTS);
+      } else {
+        taunt = winner === 'X' ? pickRandom(P1_WIN_TAUNTS) : pickRandom(P2_WIN_TAUNTS);
+      }
+
+      document.getElementById('cel-title').textContent = taunt[0];
+      document.getElementById('cel-taunt').textContent = taunt[1];
+      document.getElementById('cel-loser').textContent = taunt[2];
+
+      const winEmoji = isDraw ? '🤝' : (winner === 'X' ? X_CHAR : O_CHAR);
+      document.getElementById('cel-winner').textContent = winEmoji;
+
+      document.getElementById('celebration').classList.add('show');
+      if (!isDraw) spawnConfetti();
+    }
+
+    function spawnConfetti() {
+      const colors = ['#e94560','#a8dadc','#ffe066','#f9a8d4','#86efac','#fbbf24'];
+      for (let i = 0; i < 80; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'confetti';
+          el.style.cssText = `
+            left: ${Math.random() * 100}vw;
+            top: -10px;
+            background: ${colors[Math.floor(Math.random() * colors.length)]};
+            width: ${6 + Math.random() * 8}px;
+            height: ${6 + Math.random() * 8}px;
+            border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+            animation-duration: ${1.5 + Math.random() * 2}s;
+            animation-delay: 0s;
+          `;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 4000);
+        }, i * 30);
+      }
+    }
+
+    document.getElementById('cel-close').addEventListener('click', () => {
+      document.getElementById('celebration').classList.remove('show');
+      init();
+    });
 
     function updateScoreDisplay() {
       document.getElementById('xWins').textContent = score.X;
@@ -262,16 +465,8 @@
 
     function bestMove() {
       const empty = board.map((v,i) => v ? null : i).filter(i => i !== null);
-
-      if (difficulty === 'easy') {
-        // 80% random
-        if (Math.random() < 0.8) return empty[Math.floor(Math.random() * empty.length)];
-      }
-      if (difficulty === 'medium') {
-        // 50% random
-        if (Math.random() < 0.5) return empty[Math.floor(Math.random() * empty.length)];
-      }
-      // hard: always minimax
+      if (difficulty === 'easy' && Math.random() < 0.8) return empty[Math.floor(Math.random() * empty.length)];
+      if (difficulty === 'medium' && Math.random() < 0.5) return empty[Math.floor(Math.random() * empty.length)];
       let best = -Infinity, move = empty[0];
       for (const i of empty) {
         board[i] = 'O';
@@ -284,16 +479,15 @@
 
     function cpuTurn() {
       if (gameOver) return;
-      document.getElementById('status').textContent = 'Computer thinking...';
+      document.getElementById('status').textContent = '🤖 thinking...';
       setTimeout(() => {
         if (gameOver) return;
-        const move = bestMove();
-        placeMove(move, 'O');
+        placeMove(bestMove(), 'O');
         const result = checkWinner(board);
         if (result) { endGame(result); return; }
         current = 'X';
-        document.getElementById('status').textContent = 'Your turn (X)';
-      }, 350);
+        document.getElementById('status').textContent = `Your turn ${X_CHAR}`;
+      }, 450);
     }
 
     // --- Cell click ---
@@ -312,7 +506,8 @@
           cpuTurn();
         } else {
           current = current === 'X' ? 'O' : 'X';
-          document.getElementById('status').textContent = `Player ${current}'s turn`;
+          const emoji = current === 'X' ? X_CHAR : O_CHAR;
+          document.getElementById('status').textContent = `Player ${current}'s turn ${emoji}`;
         }
       });
     });
@@ -324,11 +519,12 @@
       current = 'X';
       gameOver = false;
       document.querySelectorAll('.cell').forEach(c => {
-        c.textContent = '';
+        c.innerHTML = '';
         c.className = 'cell';
       });
+      document.getElementById('celebration').classList.remove('show');
       document.getElementById('status').textContent =
-        mode === 'cpu' ? 'Your turn (X)' : "Player X's turn";
+        mode === 'cpu' ? `Your turn ${X_CHAR}` : `Player X's turn ${X_CHAR}`;
     }
 
     init();
